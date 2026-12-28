@@ -158,7 +158,7 @@ export async function buildReel({ date, cfg, OUT, ms, ph, label, phaseAngle }) {
   const dir = path.join(OUT, "reel"); fs.mkdirSync(dir, { recursive: true });
   const wav = path.join(dir, "music.wav");
   const bellTimes = Array.from({ length: 12 }, (_, k) => T.hook + T.moon + k * T.sl + 0.05);
-  makeMusic({ file: wav, total, rootMidi: 48 + ms, bellTimes: [T.hook + 0.9, ...bellTimes], seed: Number(date.replaceAll("-", "")) });
+  makeMusic({ file: wav, total, rootMidi: 48 + ms, bellTimes: [T.hook + 0.9, ...bellTimes], seed: Number(date.replaceAll("-", "")), dayNum: Math.floor(Date.UTC(y, m - 1, d) / 86400000) });
 
   const ff = ffmpegBin(), final = path.join(dir, "reel.mp4"), part = path.join(dir, "reel.part.mp4");
   const enc = spawn(ff, ["-y", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", "-f", "mp4", part], { stdio: ["pipe", "ignore", "pipe"] });

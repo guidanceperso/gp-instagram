@@ -44,7 +44,7 @@ for (const post of manifest.posts) {
       let container;
       const file = path.join(ROOT, "out", post.video), bytes = fs.readFileSync(file);
       try { // 1) envoi direct du fichier vidéo à Meta (ne dépend d'aucun hébergement)
-        const c = await api("POST", `${IG}/media`, { media_type: "REELS", upload_type: "resumable", caption: post.caption, share_to_feed: "true" });
+        const c = await api("POST", `${IG}/media`, { media_type: "REELS", upload_type: "resumable", caption: post.caption, share_to_feed: "false" });
         const r = await fetch(`https://rupload.facebook.com/ig-api-upload/${V}/${c.id}`, { method: "POST", headers: { Authorization: `OAuth ${TOKEN}`, offset: "0", file_size: String(bytes.length) }, body: bytes });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || j.success === false) throw new Error(`envoi direct refusé (${r.status})`);
@@ -53,7 +53,7 @@ for (const post of manifest.posts) {
         console.log(`Reel : ${e1.message}, essai par lien public…`);
         const u = `${BASE}/reel/reel.mp4`;
         await urlOk(u);
-        container = (await api("POST", `${IG}/media`, { media_type: "REELS", video_url: u, caption: post.caption, share_to_feed: "true" })).id;
+        container = (await api("POST", `${IG}/media`, { media_type: "REELS", video_url: u, caption: post.caption, share_to_feed: "false" })).id;
       }
       await waitReady(container, 100);
       const pub = await api("POST", `${IG}/media_publish`, { creation_id: container });
