@@ -28,9 +28,13 @@ async function waitReady(id, tries = 40) {
 }
 async function urlOk(u) { for (let k = 0; k < 20; k++) { const r = await fetch(u, { method: "HEAD" }).catch(() => null); if (r?.ok) return; await sleep(3000); } throw new Error(`Image introuvable en ligne : ${u}`); }
 
-const statePath = path.join(ROOT, "state", "published.json");
-fs.mkdirSync(path.dirname(statePath), { recursive: true });
-const state = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, "utf8")) : {};
+// Suivi des publications : un petit fichier par publication (aucun conflit possible entre deux exécutions).
+const stateDir = path.join(ROOT, "state");
+fs.mkdirSync(stateDir, { recursive: true });
+const legacyPath = path.join(stateDir, "published.json");
+const state = fs.existsSync(legacyPath) ? JSON.parse(fs.readFileSync(legacyPath, "utf8")) : {};
+for (const f of fs.readdirSync(stateDir)) if (f.endsWith(".post.json")) state[f.replace(".post.json", "")] = JSON.parse(fs.readFileSync(path.join(stateDir, f), "utf8"));
+const saveState = (id, v) => { state[id] = v; fs.writeFileSync(path.join(stateDir, `${id}.post.json`), JSON.stringify(v)); };
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "out", "manifest.json"), "utf8"));
 let failed = 0;
 for (const post of manifest.posts) {
@@ -53,8 +57,7 @@ for (const post of manifest.posts) {
       }
       await waitReady(container, 100);
       const pub = await api("POST", `${IG}/media_publish`, { creation_id: container });
-      state[post.id] = { mediaId: pub.id, at: new Date().toISOString() };
-      fs.writeFileSync(statePath, JSON.stringify(state, null, 1));
+      saveState(post.id, { mediaId: pub.id, at: new Date().toISOString() });
       console.log(`${post.id} : Reel publié ✓`);
       await sleep(60000);
       continue;
@@ -69,8 +72,7 @@ for (const post of manifest.posts) {
     const parent = await api("POST", `${IG}/media`, { media_type: "CAROUSEL", children: children.join(","), caption: post.caption });
     await waitReady(parent.id);
     const pub = await api("POST", `${IG}/media_publish`, { creation_id: parent.id });
-    state[post.id] = { mediaId: pub.id, at: new Date().toISOString() };
-    fs.writeFileSync(statePath, JSON.stringify(state, null, 1));
+    saveState(post.id, { mediaId: pub.id, at: new Date().toISOString() });
     console.log(`${post.id} : publiée ✓`);
     await sleep(60000); // petite pause entre deux publications
   } catch (e) { failed++; console.error(`${post.id} : ÉCHEC – ${e.message}`); }
