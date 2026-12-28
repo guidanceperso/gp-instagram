@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import * as C from "./content.mjs";
 import * as S from "./sky.mjs";
 import { coverHtml, signHtml, renderAll } from "./render.mjs";
+import { buildReel } from "./reel.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "config.json"), "utf8"));
@@ -87,6 +88,17 @@ if (cfg.publierMoisLe1er && date.endsWith("-01") && (!only || only === "mois")) 
     sign: (i) => { const h = (s1 - i + 12) % 12; return { key: C.SUN_KEY[s1], body: `Ce mois-ci, le Soleil en ${C.SIGNS[s1]} met en avant <b>${C.HOUSE[h]}</b>.`, tip: C.HOUSE_TIP[h] }; },
     caption: (part, a, b) => `🌞 Énergie du mois · ${label}\n\nCe mois-ci, ${sunTxt}. ${C.SUN_LINE[s1]}\n\n👉 Glissez pour trouver votre signe : ${sparkle(a, b)}\n\n${tail()}\n\n${tags(["#energiedumois", "#horoscopedumois"])}`,
   });
+}
+
+// ── Reel du jour (vidéo) ──
+if (cfg.publierReelChaqueJour !== false && (!only || only === "reel")) {
+  const d = S.noonParis(date); const ms = S.moonSign(d); const ph = S.moonPhase(d); const label = S.labelDay(date);
+  try {
+    const r = await buildReel({ date, cfg, OUT, ms, ph, label, phaseAngle: S.moonPhaseAngle(d) });
+    const hook = ["Quelle est l'énergie de votre signe aujourd'hui ?", "Restez jusqu'à votre signe 👀", "Votre signe est dans cette vidéo ✨", "12 signes, 12 énergies : trouvez la vôtre."][seedOf(date) % 4];
+    posts.unshift({ id: `${date}-reel`, kind: "reel", part: 1, video: r.file, images: [], caption: `${ph.emoji} ${hook}\n\nÉnergie du jour · ${label}. La Lune est en ${C.SIGNS[ms]} (${ph.name.toLowerCase()}). ${C.MOON_LINE[ms]}\n\n${cta()}\n\n🔗 Votre guidance complète : lien en bio (${cfg.siteApp}). Consultations : ${cfg.siteBoutique}\n\n${tags(["#reelsastro", "#energiedujour"])}` });
+    console.log(`Reel prêt : ${r.seconds} s (${r.long ? "long" : "court"})`);
+  } catch (e) { console.error("Reel non généré :", e.message); }
 }
 
 fs.writeFileSync(path.join(OUT, "manifest.json"), JSON.stringify({ date, posts }, null, 2));
