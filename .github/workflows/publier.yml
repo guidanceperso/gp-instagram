@@ -6,7 +6,10 @@ on:
 concurrency: publier
 permissions:
   contents: write
-jobs:
+defaults:
+  run:
+    working-directory: gp-instagram 
+    jobs:
   publier:
     runs-on: ubuntu-latest
     timeout-minutes: 25
