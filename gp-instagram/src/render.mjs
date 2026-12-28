@@ -49,9 +49,9 @@ ${logo(t, 118, 80)}
 ${footer(t, cfg)}</body></html>`;
 }
 
-export async function renderAll(jobs) { // jobs: [{html, file}]
+export async function renderAll(jobs, size = { width: 1080, height: 1350 }) { // jobs: [{html, file}]
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1080, height: 1350 } });
+  const p = await b.newPage({ viewport: size });
   for (const j of jobs) {
     await p.setContent(j.html, { waitUntil: "networkidle" }).catch(async () => { await p.setContent(j.html); });
     await p.evaluate(() => document.fonts && document.fonts.ready);

@@ -37,3 +37,5 @@ export function labelShort(ymd) {
   const [y, m, d] = ymd.split("-").map(Number);
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d))).replace(/^1 /, "1er ");
 }
+
+export const moonPhaseAngle = (date) => A.MoonPhase(date);

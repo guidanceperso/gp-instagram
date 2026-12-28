@@ -17,8 +17,8 @@ async function api(method, p, params = {}) {
   if (!res.ok || json.error) throw new Error(`Instagram : ${json.error?.message || res.status} (code ${json.error?.code ?? "?"})`);
   return json;
 }
-async function waitReady(id) {
-  for (let k = 0; k < 40; k++) {
+async function waitReady(id, tries = 40) {
+  for (let k = 0; k < tries; k++) {
     const s = await api("GET", id, { fields: "status_code" });
     if (s.status_code === "FINISHED") return;
     if (s.status_code === "ERROR" || s.status_code === "EXPIRED") throw new Error(`Traitement du média en échec (${s.status_code})`);
@@ -36,6 +36,29 @@ let failed = 0;
 for (const post of manifest.posts) {
   if (state[post.id]) { console.log(`${post.id} : déjà publiée, ignorée.`); continue; }
   try {
+    if (post.video) {
+      let container;
+      const file = path.join(ROOT, "out", post.video), bytes = fs.readFileSync(file);
+      try { // 1) envoi direct du fichier vidéo à Meta (ne dépend d'aucun hébergement)
+        const c = await api("POST", `${IG}/media`, { media_type: "REELS", upload_type: "resumable", caption: post.caption, share_to_feed: "true" });
+        const r = await fetch(`https://rupload.facebook.com/ig-api-upload/${V}/${c.id}`, { method: "POST", headers: { Authorization: `OAuth ${TOKEN}`, offset: "0", file_size: String(bytes.length) }, body: bytes });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || j.success === false) throw new Error(`envoi direct refusé (${r.status})`);
+        container = c.id;
+      } catch (e1) { // 2) repli : Meta télécharge la vidéo depuis GitHub
+        console.log(`Reel : ${e1.message}, essai par lien public…`);
+        const u = `${BASE}/reel/reel.mp4`;
+        await urlOk(u);
+        container = (await api("POST", `${IG}/media`, { media_type: "REELS", video_url: u, caption: post.caption, share_to_feed: "true" })).id;
+      }
+      await waitReady(container, 100);
+      const pub = await api("POST", `${IG}/media_publish`, { creation_id: container });
+      state[post.id] = { mediaId: pub.id, at: new Date().toISOString() };
+      fs.writeFileSync(statePath, JSON.stringify(state, null, 1));
+      console.log(`${post.id} : Reel publié ✓`);
+      await sleep(60000);
+      continue;
+    }
     const children = [];
     for (const img of post.images) {
       const u = `${BASE}/${post.id}/${path.basename(img)}`; await urlOk(u);
