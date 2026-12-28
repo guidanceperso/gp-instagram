@@ -1,0 +1,8 @@
+{
+  "comptes": "Modifiez ces réglages si besoin. true = activé, false = désactivé.",
+  "publierLuneChaqueJour": true,
+  "publierSemaineLeLundi": true,
+  "publierMoisLe1er": true,
+  "siteApp": "guidanceperso.app",
+  "siteBoutique": "guidanceperso.fr"
+}

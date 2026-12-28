@@ -1,0 +1,14 @@
+{
+  "name": "gp-instagram",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generer": "node src/generate.mjs",
+    "test": "DRY_RUN=1 node src/generate.mjs"
+  },
+  "dependencies": {
+    "astronomy-engine": "^2.1.19",
+    "playwright": "^1.49.0"
+  }
+}
