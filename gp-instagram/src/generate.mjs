@@ -17,7 +17,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 const halves = [[0, 5], [6, 11]];
 const pick = (arr, seed, n) => { const out = []; for (let k = 0; out.length < n; k++) { const v = arr[(seed * 7 + k * 5) % arr.length]; if (!out.includes(v)) out.push(v); } return out; };
 const seedOf = (ymd) => Number(ymd.replaceAll("-", "")) % 997;
-const tags = (extra) => [...new Set([...extra, ...pick(C.HASHTAGS.slice(0, 16), seedOf(date), 8)])].slice(0, 10).join(" ");
+const tags = (extra) => [...new Set([...extra, ...pick(C.HASHTAGS.slice(0, 16), seedOf(date), 6)])].slice(0, 5).join(" ");
 
 const posts = []; // {id, kind, part, images:[path], caption}
 
@@ -37,7 +37,16 @@ async function build(kind, theme, meta) {
   await renderAll(jobs);
 }
 
-const tail = () => `🔗 Votre guidance complète : lien en bio (${cfg.siteApp}). Consultations : ${cfg.siteBoutique}\n\n✨ Contenu d'inspiration : il ne remplace pas un avis médical, juridique ou financier.`;
+const CTAS = [
+  "💬 Quel est votre signe ? Dites-le-nous en commentaire 👇",
+  "🔖 Enregistrez cette publication pour y revenir ce soir.",
+  "📩 Envoyez-la à quelqu'un de votre signe.",
+  "✨ Cette énergie vous parle ? Racontez-nous en commentaire.",
+  "🌙 Suivez @guidance_perso pour retrouver votre énergie chaque matin.",
+  "🔁 Partagez en story pour que vos proches trouvent leur signe.",
+];
+const cta = () => CTAS[seedOf(date) % CTAS.length];
+const tail = () => `${cta()}\n\n🔗 Votre guidance complète : lien en bio (${cfg.siteApp}). Consultations : ${cfg.siteBoutique}`;
 const sparkle = (a, b) => `${C.SIGNS[a]} → ${C.SIGNS[b]}`;
 
 // ── Lune du jour (fond marine) ──
