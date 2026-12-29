@@ -30,7 +30,7 @@ export function weekday(ymd) { // 0 = dimanche
 }
 export function labelDay(ymd) {
   const [y, m, d] = ymd.split("-").map(Number);
-  const s = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
+  const s = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 export function labelShort(ymd) {

@@ -16,7 +16,7 @@ const css = (t) => `*{box-sizing:border-box;margin:0}
 body{width:1080px;height:1350px;background:${t.bg};color:${t.ink};font-family:'Inter',sans-serif;position:relative;overflow:hidden}
 .frame{position:absolute;inset:34px;border:2px solid ${t.line}}.frame2{position:absolute;inset:48px;border:1px solid ${t.line}}
 .c{position:absolute;left:0;right:0;text-align:center}
-.eyebrow{font-size:27px;letter-spacing:.34em;text-transform:uppercase;color:${t.accent};font-weight:700}
+.eyebrow{font-size:30px;letter-spacing:.34em;text-transform:uppercase;color:${t.accent};font-weight:700}
 .serif{font-family:'Crimson Text',serif}.glyph{font-family:'DejaVu Sans',sans-serif;color:${t.accent};line-height:1}
 .ring{position:absolute;left:50%;transform:translateX(-50%);border:2px solid ${t.line};border-radius:50%}
 .cta{display:inline-block;background:${t.chip};color:${t.chipInk};border-radius:999px;padding:18px 40px;font-weight:700;font-size:32px}`;
@@ -41,7 +41,7 @@ export function signHtml(theme, cfg, s) {
   const t = THEMES[theme];
   return `<!doctype html><html><head>${head}<style>${css(t)}</style></head><body><div class="frame"></div><div class="frame2"></div>
 ${logo(t, 118, 80)}
-<div class="c" style="top:222px"><div class="eyebrow">${esc(s.eyebrow)}</div><div style="font-size:28px;color:${t.sub};margin-top:14px">${esc(s.date)}</div></div>
+<div class="c" style="top:212px"><div class="eyebrow">${esc(s.eyebrow)}</div><div style="font-size:38px;color:${t.ink};margin-top:10px;font-weight:600">${esc(s.date)}</div></div>
 <div class="ring" style="width:330px;height:330px;top:318px"></div><div class="glyph c" style="top:350px;font-size:210px">${GLYPHS[s.i]}</div>
 <div class="c serif" style="top:700px;font-size:128px;font-weight:600;line-height:1">${SIGNS[s.i]}</div>
 <div class="c serif" style="top:846px;font-size:64px;font-style:italic;color:${t.accent}">${esc(s.key)}</div>
