@@ -7,12 +7,12 @@ import { SIGNS, GLYPHS } from "./content.mjs";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const png = (f) => "data:image/png;base64," + fs.readFileSync(path.join(ROOT, "assets", f)).toString("base64");
 
-const THEMES = {
+export const THEMES = {
   nuit: { bg: "radial-gradient(900px 900px at 50% 38%, #26385f 0%, #1b2741 48%, #0f1830 100%)", ink: "#f3ecdc", sub: "#c9cfdc", accent: "#c1a562", line: "#c1a56266", logo: "logo_ivoire.png", chip: "#c1a562", chipInk: "#1b2741" },
   or: { bg: "radial-gradient(900px 900px at 50% 36%, #efdcab 0%, #d9bf80 55%, #c1a562 100%)", ink: "#1b2741", sub: "#35415f", accent: "#1b2741", line: "#1b274155", logo: "logo_orig.png", chip: "#1b2741", chipInk: "#f3ecdc" },
 };
 
-const css = (t) => `*{box-sizing:border-box;margin:0}
+export const css = (t) => `*{box-sizing:border-box;margin:0}
 body{width:1080px;height:1350px;background:${t.bg};color:${t.ink};font-family:'Inter',sans-serif;position:relative;overflow:hidden}
 .frame{position:absolute;inset:34px;border:2px solid ${t.line}}.frame2{position:absolute;inset:48px;border:1px solid ${t.line}}
 .c{position:absolute;left:0;right:0;text-align:center}
@@ -20,10 +20,10 @@ body{width:1080px;height:1350px;background:${t.bg};color:${t.ink};font-family:'I
 .serif{font-family:'Crimson Text',serif}.glyph{font-family:'DejaVu Sans',sans-serif;color:${t.accent};line-height:1}
 .ring{position:absolute;left:50%;transform:translateX(-50%);border:2px solid ${t.line};border-radius:50%}
 .cta{display:inline-block;background:${t.chip};color:${t.chipInk};border-radius:999px;padding:18px 40px;font-weight:700;font-size:32px}`;
-const head = `<meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,600;1,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">`;
-const logo = (t, h, top) => `<img src="${png(t.logo)}" style="position:absolute;left:50%;transform:translateX(-50%);top:${top}px;height:${h}px">`;
-const footer = (t, cfg) => `<div class="c" style="bottom:92px"><span class="cta">Ta guidance complète · ${cfg.siteApp}</span><div style="margin-top:22px;font-size:25px;color:${t.sub}">Consultations : ${cfg.siteBoutique}</div></div>`;
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+export const head = `<meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,600;1,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">`;
+export const logo = (t, h, top) => `<img src="${png(t.logo)}" style="position:absolute;left:50%;transform:translateX(-50%);top:${top}px;height:${h}px">`;
+export const footer = (t, cfg) => `<div class="c" style="bottom:92px"><span class="cta">Ta guidance complète · ${cfg.siteApp}</span><div style="margin-top:22px;font-size:25px;color:${t.sub}">Consultations : ${cfg.siteBoutique}</div></div>`;
+export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 // cover: {eyebrow, l1, l2, l3, sub, range, size}
 export function coverHtml(theme, cfg, c) {

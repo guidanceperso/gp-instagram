@@ -6,6 +6,8 @@ import * as C from "./content.mjs";
 import * as S from "./sky.mjs";
 import { coverHtml, signHtml, renderAll } from "./render.mjs";
 import { buildReel } from "./reel.mjs";
+import { numerologyPost, renderNumerology } from "./numerologie.mjs";
+import { buildNumerologyReel } from "./reelnum.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "config.json"), "utf8"));
@@ -99,6 +101,17 @@ if (cfg.publierReelChaqueJour !== false && (!only || only === "reel")) {
     posts.unshift({ id: `${date}-reel`, kind: "reel", part: 1, video: r.file, images: [], caption: `${ph.emoji} ${hook}\n\nÉnergie du jour · ${label}. La Lune est en ${C.SIGNS[ms]} (${ph.name.toLowerCase()}). ${C.MOON_LINE[ms]}\n\n${cta()}\n\n🔗 Ta guidance complète : lien en bio (${cfg.siteApp}). Consultations : ${cfg.siteBoutique}\n\n${tags(["#reelsastro", "#energiedujour"])}` });
     console.log(`Reel prêt : ${r.seconds} s (${r.long ? "long" : "court"})`);
   } catch (e) { console.error("Reel non généré :", e.message); }
+}
+
+// ── Numérologie du mois (le 1er) : carrousel + Reel ──
+if (cfg.publierNumerologieLe1er !== false && date.endsWith("-01") && (!only || only === "numero")) {
+  try {
+    const p = numerologyPost({ date, cfg, OUT }); await renderNumerology(p);
+    posts.push({ id: p.id, kind: "numero", part: 1, images: p.jobs.map((j) => path.relative(OUT, j.file)), caption: p.caption });
+    const r = await buildNumerologyReel({ date, cfg, OUT });
+    posts.push({ id: `${date}-numero-reel`, kind: "reel", part: 1, video: r.file, images: [], caption: `🔢 Quel est le nombre de ton mois ?\n\nNumérologie · ${p.label} : le nombre du mois est le ${p.S.n.um}. ${p.N.key} : ${p.N.energy}\n\n✨ Et toi, quel est ton nombre ? Découvre ta numérologie personnelle avec ta date de naissance : lien en bio (${cfg.siteApp}).\n\n#numerologie #numerologiedumois #reelsspiritualite #chemindevie #guidancespirituelle` });
+    console.log("Numérologie prête");
+  } catch (e) { console.error("Numérologie non générée :", e.message); }
 }
 
 fs.writeFileSync(path.join(OUT, "manifest.json"), JSON.stringify({ date, posts }, null, 2));

@@ -51,7 +51,7 @@ for (const post of manifest.posts) {
         container = c.id;
       } catch (e1) { // 2) repli : Meta télécharge la vidéo depuis GitHub
         console.log(`Reel : ${e1.message}, essai par lien public…`);
-        const u = `${BASE}/reel/reel.mp4`;
+        const u = `${BASE}/${post.video}`;
         await urlOk(u);
         container = (await api("POST", `${IG}/media`, { media_type: "REELS", video_url: u, caption: post.caption, share_to_feed: "false" })).id;
       }
