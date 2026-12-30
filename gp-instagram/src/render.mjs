@@ -22,7 +22,7 @@ body{width:1080px;height:1350px;background:${t.bg};color:${t.ink};font-family:'I
 .cta{display:inline-block;background:${t.chip};color:${t.chipInk};border-radius:999px;padding:18px 40px;font-weight:700;font-size:32px}`;
 const head = `<meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,600;1,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">`;
 const logo = (t, h, top) => `<img src="${png(t.logo)}" style="position:absolute;left:50%;transform:translateX(-50%);top:${top}px;height:${h}px">`;
-const footer = (t, cfg) => `<div class="c" style="bottom:92px"><span class="cta">Votre guidance complète · ${cfg.siteApp}</span><div style="margin-top:22px;font-size:25px;color:${t.sub}">Consultations : ${cfg.siteBoutique}</div></div>`;
+const footer = (t, cfg) => `<div class="c" style="bottom:92px"><span class="cta">Ta guidance complète · ${cfg.siteApp}</span><div style="margin-top:22px;font-size:25px;color:${t.sub}">Consultations : ${cfg.siteBoutique}</div></div>`;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 // cover: {eyebrow, l1, l2, l3, sub, range, size}
@@ -34,11 +34,23 @@ ${logo(t, 210, 80)}
 <div class="c" style="top:370px"><div class="eyebrow">${esc(c.eyebrow)}</div>
 <div class="serif" style="font-size:${c.size || 140}px;line-height:1.02;margin:40px 0 26px;font-weight:600">${esc(c.l1)}<br><span style="color:${t.accent};font-style:italic">${esc(c.l2)}</span><br>${esc(c.l3)}</div>
 <div style="font-size:34px;color:${t.sub};padding:0 80px">${c.sub}</div></div>
-<div class="c" style="bottom:110px;font-size:28px;letter-spacing:.18em;color:${t.accent};text-transform:uppercase;font-weight:600">${esc(c.range)} · glissez →</div></body></html>`;
+<div class="c" style="bottom:110px;font-size:28px;letter-spacing:.18em;color:${t.accent};text-transform:uppercase;font-weight:600">${esc(c.range)} · glisse →</div></body></html>`;
 }
-// sign: {i, eyebrow, date, key, body, tip}
+// sign: {i, eyebrow, date, key, body, tip}  ou  {i, eyebrow, date, key, paras:[p1,p2,p3,p4]} (version avec plus de texte)
 export function signHtml(theme, cfg, s) {
   const t = THEMES[theme];
+  if (s.paras) {
+    const [p1, p2, p3, p4] = s.paras;
+    return `<!doctype html><html><head>${head}<style>${css(t)}</style></head><body><div class="frame"></div><div class="frame2"></div>
+${logo(t, 96, 72)}
+<div class="c" style="top:182px"><div class="eyebrow" style="font-size:26px">${esc(s.eyebrow)}</div><div style="font-size:34px;color:${t.ink};margin-top:8px;font-weight:600">${esc(s.date)}</div></div>
+<div class="ring" style="width:200px;height:200px;top:285px"></div><div class="glyph c" style="top:300px;font-size:120px">${GLYPHS[s.i]}</div>
+<div class="c serif" style="top:505px;font-size:92px;font-weight:600;line-height:1">${SIGNS[s.i]}</div>
+<div class="c serif" style="top:610px;font-size:46px;font-style:italic;color:${t.accent}">${esc(s.key)}</div>
+<div class="c" style="top:672px;padding:0 92px;font-size:29px;line-height:1.42;text-align:left">
+<p>${p1}</p><p style="margin-top:14px">${p2}</p><p style="margin-top:14px;color:${t.accent};font-weight:600">${p3}</p><p style="margin-top:14px;color:${t.sub}">${p4}</p></div>
+${footer(t, cfg)}</body></html>`;
+  }
   return `<!doctype html><html><head>${head}<style>${css(t)}</style></head><body><div class="frame"></div><div class="frame2"></div>
 ${logo(t, 118, 80)}
 <div class="c" style="top:212px"><div class="eyebrow">${esc(s.eyebrow)}</div><div style="font-size:38px;color:${t.ink};margin-top:10px;font-weight:600">${esc(s.date)}</div></div>

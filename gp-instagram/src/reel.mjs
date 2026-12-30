@@ -35,7 +35,7 @@ body{width:1080px;height:1920px;overflow:hidden;position:relative;background:rad
 <img id="logo" src="${png("logo_ivoire.png")}" style="position:absolute;left:50%;transform-origin:50% 0">
 <div id="hookDate" class="abs eyebrow"></div>
 <div id="hook0" class="abs serif" style="font-size:150px;line-height:1.05;font-weight:600">Quelle est</div>
-<div id="hook1" class="abs serif gold" style="font-size:150px;line-height:1.05;font-weight:600;font-style:italic">votre énergie</div>
+<div id="hook1" class="abs serif gold" style="font-size:150px;line-height:1.05;font-weight:600;font-style:italic">ton énergie</div>
 <div id="hook2" class="abs serif" style="font-size:150px;line-height:1.05;font-weight:600">du jour ?</div>
 <div id="wheel" style="position:absolute;left:0;top:0;width:1080px;height:1920px">
   <svg id="ring" width="1080" height="1920" style="position:absolute;left:0;top:0"></svg>
@@ -52,10 +52,10 @@ body{width:1080px;height:1920px;overflow:hidden;position:relative;background:rad
 <div id="sKey" class="abs serif gold" style="font-size:66px;font-style:italic"></div>
 <div id="sTxt" class="abs" style="font-size:46px;line-height:1.3;font-weight:600;padding:0 90px"></div>
 <div id="sTip" class="abs sub" style="font-size:38px;padding:0 110px"></div>
-<div id="oTitle" class="abs serif" style="font-size:124px;line-height:1.05;font-weight:600">Votre guidance<br><span class="gold" style="font-style:italic">complète</span></div>
+<div id="oTitle" class="abs serif" style="font-size:124px;line-height:1.05;font-weight:600">Ta guidance<br><span class="gold" style="font-style:italic">complète</span></div>
 <div id="oCta" class="abs"><span class="cta">${P.site}</span></div>
-<div id="oFollow" class="abs sub" style="font-size:42px;line-height:1.4">Suivez @guidance_perso<br>pour votre énergie chaque matin</div>
-<div id="oSave" class="abs gold" style="font-size:36px;letter-spacing:.14em;text-transform:uppercase;font-weight:600">Enregistrez pour demain</div>
+<div id="oFollow" class="abs sub" style="font-size:42px;line-height:1.4">Suis @guidance_perso<br>pour ton énergie chaque matin</div>
+<div id="oSave" class="abs gold" style="font-size:36px;letter-spacing:.14em;text-transform:uppercase;font-weight:600">Enregistre pour demain</div>
 <div id="oShop" class="abs sub" style="font-size:32px">Consultations : ${P.shop}</div>
 <script>
 const P=${JSON.stringify(P)};
@@ -124,7 +124,7 @@ window.draw=function(t){
   line($("mB"),MT+60,mu,0.75,0.6);$("mB").textContent=P.moonName;
   line($("mC"),MT+250,mu,1.15,0.5);$("mC").textContent=P.phaseName;
   line($("mD"),MT+320,mu,1.5,0.5);$("mD").textContent="Énergie : "+P.keyMoon;
-  if(P.T.moon>3.4)line($("mE"),MT+440,mu,T.moon-1.1,0.5),$("mE").textContent="Ce que cela change pour vous ↓";else line($("mE"),MT+440,mu,T.moon-0.9,0.4),$("mE").textContent="Pour chaque signe ↓";
+  if(P.T.moon>3.4)line($("mE"),MT+440,mu,T.moon-1.1,0.5),$("mE").textContent="Ce que cela change pour toi ↓";else line($("mE"),MT+440,mu,T.moon-0.9,0.4),$("mE").textContent="Pour chaque signe ↓";
   ["mA","mB","mC","mD","mE"].forEach(id=>{const e=$(id);e.style.opacity=mv*(+e.style.opacity)*mOut});
   // scène signes
   let sv=0,k=0,u=0;if(t>=tSigns&&t<tOut){sv=1;k=Math.min(11,Math.floor((t-tSigns)/T.sl));u=t-tSigns-k*T.sl}
