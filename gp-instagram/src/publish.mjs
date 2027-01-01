@@ -9,11 +9,14 @@ const HOST = process.env.GRAPH_HOST || "https://graph.facebook.com", V = process
 if (!TOKEN || !IG || !BASE) { console.log("Clés Instagram absentes : publication ignorée (mode test)."); process.exit(0); }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function api(method, p, params = {}) {
+async function api(method, p, params = {}, essai = 0) {
   const url = new URL(`${HOST}/${V}/${p}`);
   const body = new URLSearchParams({ ...params, access_token: TOKEN });
   const res = method === "GET" ? await fetch(`${url}?${body}`) : await fetch(url, { method, body });
   const json = await res.json().catch(() => ({}));
+  if (json.error && [4, 17, 32, 613].includes(json.error.code) && essai < 4) { // limite de requêtes : on patiente puis on réessaie
+    console.log(`Limite Instagram atteinte, pause de 10 min (essai ${essai + 1}/4)…`); await sleep(600000); return api(method, p, params, essai + 1);
+  }
   if (!res.ok || json.error) throw new Error(`Instagram : ${json.error?.message || res.status} (code ${json.error?.code ?? "?"})`);
   return json;
 }
@@ -22,7 +25,7 @@ async function waitReady(id, tries = 40) {
     const s = await api("GET", id, { fields: "status_code" });
     if (s.status_code === "FINISHED") return;
     if (s.status_code === "ERROR" || s.status_code === "EXPIRED") throw new Error(`Traitement du média en échec (${s.status_code})`);
-    await sleep(3000);
+    await sleep(6000);
   }
   throw new Error("Traitement du média trop long");
 }
@@ -74,7 +77,7 @@ for (const post of manifest.posts) {
     const pub = await api("POST", `${IG}/media_publish`, { creation_id: parent.id });
     saveState(post.id, { mediaId: pub.id, at: new Date().toISOString() });
     console.log(`${post.id} : publiée ✓`);
-    await sleep(60000); // petite pause entre deux publications
+    await sleep(120000); // petite pause entre deux publications
   } catch (e) { failed++; console.error(`${post.id} : ÉCHEC – ${e.message}`); }
 }
 process.exit(failed ? 1 : 0);
